@@ -1,0 +1,45 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Clone Repository') {
+            steps {
+                echo 'Repository cloned successfully'
+            }
+        }
+
+        stage('Build Application') {
+            steps {
+                echo 'Building CampusConnect application'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t campusconnect-frontend -f docker/Dockerfile.frontend .'
+            }
+        }
+
+        stage('Deploy Application') {
+            steps {
+                sh '''
+                docker rm -f campusconnect-frontend || true
+                docker run -d \
+                    --name campusconnect-frontend \
+                    -p 8080:80 \
+                    campusconnect-frontend
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CampusConnect pipeline completed successfully'
+        }
+
+        failure {
+            echo 'CampusConnect pipeline failed'
+        }
+    }
+}
